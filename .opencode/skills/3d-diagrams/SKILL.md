@@ -3,64 +3,112 @@ name: 3D Diagrams
 description: Create 3D diagrams (Three.js, Plotly, Blender/GLTF) and publish them to GitHub / GitHub Pages
 ---
 
-# 3D Diagrams skill
+# 3D Diagrams — AI Agent Skill
 
-Use this skill when you need to create a 3D diagram — for example software architecture, 3D data visualizations, scenes, or interactive 3D graphics — and publish the result on GitHub so others can view it.
+A portable playbook any AI agent can follow to create a 3D diagram and publish it on GitHub.
 
-## When to use
+No platform-specific tools are required. The agent reads these instructions, writes/copies the diagram files, runs a publish script, and shares the public URL.
 
-- You need an interactive 3D scene on the web (best for sharing).
-- You need a 3D data visualization (scatter, surface, mesh, volume).
-- You need a 3D model file that GitHub can render in its built-in model viewer.
-- You need to publish the diagram to GitHub and get a public URL.
+---
 
-## Recommended tools by goal
+## When to use this skill
 
-| Goal | Tool | Output | Best for |
-|------|------|--------|----------|
-| Interactive 3D scene on the web | Three.js + HTML | `.html` | Sharing via GitHub Pages |
+Use it when you need to create and share a 3D diagram, such as:
+
+- An interactive 3D scene on the web (best for sharing — anyone with the link can open it)
+- A 3D data visualization (scatter, surface, mesh)
+- A 3D model file that GitHub can preview inline (GLTF/GLB)
+- A static 3D chart image for a README or doc
+
+## Recommended tool by goal
+
+| Goal | Technology | Output | Best for |
+|------|-----------|--------|----------|
+| Interactive 3D scene on the web | Three.js (HTML + JS) | `.html` | Sharing via GitHub Pages |
 | 3D data visualization | Plotly (Python or JS) | `.html` / `.png` | Scientific / data 3D plots |
-| 3D model for GitHub's viewer | Blender → glTF/GLB | `.glb` / `.gltf` | GitHub's built-in 3D model viewer |
-| Static 3D chart image | matplotlib (Python) / Plotly static | `.png` / `.svg` | READMEs and docs |
+| 3D model GitHub can preview | Blender → glTF/GLB | `.glb` / `.gltf` | GitHub's built-in 3D model viewer |
+| Static 3D chart image | Matplotlib / Plotly static | `.png` / `.svg` | READMEs and documentation |
 
-## Standard workflow
+## Standard workflow (agent follows these steps)
 
 1. **Pick the tool and format** from the table above.
-2. **Write the diagram code.** Adapt a template from `templates/` instead of starting from blank:
-   - `templates/threejs-scene.html` — spinning 3D scene (cube, axes, grid, orbit controls).
-   - `templates/plotly-3d-scatter.py` — 3D scatter plot you can edit.
-3. **Render locally and verify.** Open the HTML in a browser, or run the Python script and inspect the output image/HTML.
-4. **Publish to GitHub** (see section below) so the diagram has a public URL.
-5. **Share the URL** (GitHub Pages URL for HTML; raw/raw.githack or repo file URL for models/images).
+2. **Write the diagram code.** Copy a starter from `templates/` and edit the marked sections (`// EDIT HERE` / `# EDIT HERE`).
+3. **Render locally and verify.** Open `.html` in a browser, or run the Python script and check the output image/HTML.
+4. **Publish to GitHub.** Run one of the scripts in `scripts/` (bash, PowerShell, or Python — pick the one for your OS).
+5. **Share the URL.** HTML → GitHub Pages URL. Models/images → raw file URL.
 
-## Publishing to GitHub
+## Prerequisites
 
-Prerequisites:
-- Git installed.
-- GitHub CLI (`gh`) installed and authenticated (`gh auth login`).
+- **Git** installed
+- A **GitHub account**
+- **GitHub CLI (`gh`)** installed and authenticated (`gh auth login`) — *used by the publish scripts*
+  - If you cannot use `gh`, see the manual fallback below.
 
-Run:
+## Publishing to GitHub (choose one script)
+
+All scripts do the same thing: create a repo, push the diagram file(s), enable GitHub Pages, and print the public URL.
+
+| OS / shell | Script |
+|------------|--------|
+| Linux / macOS / Git Bash | `scripts/publish-to-github.sh` |
+| Windows (PowerShell) | `scripts/publish-to-github.ps1` |
+| Any OS with Python | `scripts/publish-to-github.py` |
+
+### Example (bash)
 
 ```bash
-scripts/publish-to-github.sh <repo-name> [diagram-file...]
+bash scripts/publish-to-github.sh my-3d-diagram templates/threejs-scene.html
 ```
 
-What it does:
-1. Creates a new public GitHub repository named `<repo-name>`.
-2. Initializes git, stages the listed diagram files, commits, and pushes to `main`.
-3. Enables GitHub Pages from the `main` branch (so HTML diagrams get a public URL).
-4. Prints the repository URL and the GitHub Pages URL.
+### Example (PowerShell)
 
-If you prefer not to use `gh`, do the same steps manually on GitHub.com: create repository → upload files → Settings → Pages → Branch: main → Save.
+```powershell
+.\scripts\publish-to-github.ps1 my-3d-diagram templates/threejs-scene.html
+```
 
-## Notes for models
+### Example (Python)
 
-- Prefer **Three.js HTML** when the user wants something interactive and shareable.
-- Prefer **Plotly HTML/PNG** when the diagram is data-driven.
+```bash
+python scripts/publish-to-github.py my-3d-diagram templates/threejs-scene.html
+```
+
+### Manual fallback (no `gh`)
+
+1. Create a new public repository on GitHub.com.
+2. Upload the diagram file(s).
+3. Go to **Settings → Pages → Branch: main → Save**.
+4. The Pages URL appears under the "GitHub Pages" section.
+
+## Editing the templates
+
+Each template has clearly marked editable sections:
+
+- `templates/threejs-scene.html` — look for `// EDIT HERE` in the `CONFIG` block (colors, size, rotation).
+- `templates/plotly-3d-scatter.py` — look for `# EDIT HERE` (point count, title, data).
+- `templates/blender-glb.py` — look for `# EDIT HERE` (object type, size, export path).
+
+Treat templates as starting points. Change geometry, colors, data, and labels to match the user's request.
+
+## Notes for agents
+
+- Prefer **Three.js HTML** for interactive, shareable diagrams.
+- Prefer **Plotly HTML/PNG** for data-driven 3D plots.
 - Prefer **GLB** when the user wants a downloadable 3D model GitHub can preview inline.
 - Always render and verify locally before publishing.
 - Never commit secrets or API keys alongside a diagram.
 
-## Templates directory
+## Directory layout
 
-`templates/` contains copy-and-paste starters. Treat them as starting points and modify colors, geometry, data, and labels to match the user's request.
+```
+3d-diagrams/
+├── SKILL.md              # this file
+├── README.md             # quick start
+├── scripts/
+│   ├── publish-to-github.sh   # bash
+│   ├── publish-to-github.ps1  # PowerShell
+│   └── publish-to-github.py   # Python
+└── templates/
+    ├── threejs-scene.html
+    ├── plotly-3d-scatter.py
+    └── blender-glb.py
+```
